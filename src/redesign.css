@@ -548,3 +548,498 @@ body.menu-window-body #context-menu input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ── Interact tab: fishing ───────────────────────────────────── */
+
+body.menu-window-body #context-menu .fishing-casts-badge {
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--text-2);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .fishing-casts-badge.is-empty {
+  border-color: rgba(229, 72, 77, 0.3);
+  background: rgba(229, 72, 77, 0.08);
+  color: var(--danger);
+}
+
+body.menu-window-body #context-menu .fishing-setting-row {
+  gap: 12px;
+}
+
+body.menu-window-body #context-menu .fishing-cta-btn {
+  height: 34px;
+  margin: 8px 0;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  background: var(--accent);
+  box-shadow: none;
+  color: #17130a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+body.menu-window-body #context-menu .fishing-cta-btn:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  box-shadow: none;
+  filter: none;
+}
+
+body.menu-window-body #context-menu .fishing-cta-btn.is-active {
+  border-color: var(--danger);
+  background: var(--danger);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+body.menu-window-body #context-menu .fishing-cta-btn.is-active:hover {
+  border-color: #f05a5f;
+  background: #f05a5f;
+}
+
+body.menu-window-body #context-menu .fishing-progress-track {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+body.menu-window-body #context-menu .fishing-progress-fill {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+body.menu-window-body #context-menu .fishing-progress-caption {
+  color: var(--text-3);
+  font-size: 10px;
+}
+
+body.menu-window-body #context-menu .fishing-progress-caption > span:first-child {
+  color: var(--text-2);
+}
+
+body.menu-window-body #context-menu .fishing-privacy-note {
+  color: var(--text-3);
+}
+
+body.menu-window-body #context-menu .fishing-dex-strip {
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 0;
+}
+
+body.menu-window-body #context-menu .fishing-dex-pill {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+body.menu-window-body #context-menu .fishing-dex-pill.has-count {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+body.menu-window-body #context-menu .fishing-dex-pill.dex-crown.is-unlocked {
+  border-color: rgba(232, 163, 61, 0.32);
+  background: rgba(232, 163, 61, 0.1);
+  color: var(--accent);
+}
+
+/* ── Interact tab: treats ────────────────────────────────────── */
+
+body.menu-window-body #context-menu .treat-card {
+  border: 0;
+  background: transparent;
+}
+
+body.menu-window-body #context-menu .treat-fed-badge {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .treat-flavor-grid {
+  gap: 8px;
+  margin-top: 8px;
+}
+
+body.menu-window-body #context-menu .treat-flavor-card {
+  padding: 9px 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+body.menu-window-body #context-menu .treat-flavor-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #202024;
+  color: var(--text);
+}
+
+body.menu-window-body #context-menu .treat-flavor-card.active,
+body.menu-window-body #context-menu .treat-flavor-card[data-treatflavor].active {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 0.5px var(--accent);
+  color: var(--text);
+}
+
+body.menu-window-body #context-menu .treat-flavor-label {
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .treat-flavor-card.active .treat-flavor-label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+body.menu-window-body #context-menu .treat-flavor-meta {
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: 10px;
+}
+
+body.menu-window-body #context-menu .treat-flavor-card.active .treat-flavor-meta {
+  background: rgba(232, 163, 61, 0.12);
+  color: var(--accent);
+}
+
+body.menu-window-body #context-menu .treat-action-row {
+  margin-top: 8px;
+}
+
+body.menu-window-body #context-menu .treat-feed-btn {
+  height: 34px;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  background: var(--accent);
+  box-shadow: none;
+  color: #17130a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+body.menu-window-body #context-menu .treat-feed-btn:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  box-shadow: none;
+  filter: none;
+}
+
+body.menu-window-body #context-menu .treat-feed-btn:disabled,
+body.menu-window-body #context-menu .treat-feed-btn.is-empty {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-3);
+}
+
+/* ── Interact tab: expressions ───────────────────────────────── */
+
+body.menu-window-body #context-menu .emotion-grid {
+  gap: 8px;
+  margin-top: 8px;
+}
+
+body.menu-window-body #context-menu .emotion-btn {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .emotion-btn > span:first-child {
+  display: none;
+}
+
+body.menu-window-body #context-menu .emotion-btn:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #202024;
+  color: var(--text);
+}
+
+body.menu-window-body #context-menu .emotion-btn:active,
+body.menu-window-body #context-menu .emotion-btn.is-fired {
+  border-color: var(--accent);
+  background: rgba(232, 163, 61, 0.1);
+  color: var(--accent);
+  transform: none;
+}
+
+body.menu-window-body #context-menu #emotions-summary-pill {
+  display: none;
+}
+
+/* ── Shared pills, chips and rows (interact + system) ────────── */
+
+body.menu-window-body #context-menu .section-summary-pill {
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .card-chip {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .toggle-row {
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 0;
+  gap: 12px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+body.menu-window-body #context-menu .toggle-row:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+body.menu-window-body #context-menu .toggle-row + .toggle-row,
+body.menu-window-body #context-menu .setting-row + .toggle-row,
+body.menu-window-body #context-menu .toggle-row + .setting-row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+body.menu-window-body #context-menu .card-toggle-head {
+  min-height: 38px;
+}
+
+body.menu-window-body #context-menu .section-icon {
+  color: var(--text-3);
+}
+
+body.menu-window-body #context-menu .toggle-row.is-on .section-icon {
+  color: var(--accent);
+}
+
+body.menu-window-body #context-menu .kbd-chip {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .section-collapse-body {
+  gap: 0;
+}
+
+body.menu-window-body #context-menu .collapsible-body {
+  gap: 0;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top-color: var(--border-subtle);
+}
+
+body.menu-window-body #context-menu .menu-hint {
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: 10px;
+}
+
+body.menu-window-body #context-menu .menu-hint.copied {
+  background: rgba(232, 163, 61, 0.14);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── System tab: selects, actions, hotkeys, MCP, OBS ─────────── */
+
+body.menu-window-body #context-menu .lang-select {
+  height: 30px;
+  padding: 0 24px 0 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .lang-select:hover,
+body.menu-window-body #context-menu .lang-select:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+body.menu-window-body #context-menu .lang-select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+body.menu-window-body #context-menu .select-chevron {
+  color: var(--text-3);
+}
+
+body.menu-window-body #context-menu .sub-action-btn {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .sub-action-btn:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #202024;
+  color: var(--text);
+}
+
+body.menu-window-body #context-menu .sys-action-row {
+  gap: 8px;
+  margin-top: 8px;
+}
+
+body.menu-window-body #context-menu .hotkey-record-btn {
+  height: 30px;
+  min-width: 96px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .hotkey-record-btn:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: #202024;
+}
+
+body.menu-window-body #context-menu .hotkey-record-btn.is-recording {
+  border-color: var(--accent);
+  background: rgba(232, 163, 61, 0.1);
+  color: var(--accent);
+}
+
+body.menu-window-body #context-menu .hotkey-record-btn.is-conflict {
+  border-color: #f59e0b;
+  color: #f0b45a;
+}
+
+body.menu-window-body #context-menu .hotkey-clear-btn {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-3);
+}
+
+body.menu-window-body #context-menu .hotkey-status-hint {
+  color: #f0b45a;
+}
+
+body.menu-window-body #context-menu .mcp-copy-row {
+  gap: 8px;
+}
+
+body.menu-window-body #context-menu .mcp-copy-btn {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+body.menu-window-body #context-menu .mcp-copy-btn:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #202024;
+  color: var(--text);
+}
+
+body.menu-window-body #context-menu .mcp-copy-btn .copied {
+  color: var(--accent);
+}
+
+body.menu-window-body #context-menu .live-guide-hint {
+  color: var(--text-3);
+  font-size: 10.5px;
+}
+
+body.menu-window-body #context-menu .port-pill {
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+
+body.menu-window-body #context-menu .tail-mode-badge {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-3);
+}
+
+body.menu-window-body #context-menu .tail-pick-trigger {
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+
+body.menu-window-body #context-menu .tail-pick-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #202024;
+}
+
+body.menu-window-body #context-menu .volume-mute-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-3);
+}
+
+body.menu-window-body #context-menu .volume-mute-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}
+
+body.menu-window-body #context-menu .seg-control.seg-4 .seg-btn {
+  padding: 0 4px;
+  font-size: 10.5px;
+}

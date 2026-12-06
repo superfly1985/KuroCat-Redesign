@@ -494,6 +494,23 @@ function formatHeaderCatName(cat: CatSkinConfig): string {
   return `KuroCat · ${bareName}`;
 }
 
+const LEADING_EMOJI_RE = /^(?:[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]+\s*)+/u;
+
+function stripUiEmoji(): void {
+  const root = document.getElementById('context-menu');
+  if (!root) return;
+  root
+    .querySelectorAll<HTMLElement>(
+      '[data-i18n], .fishing-dex-pill, .section-summary-pill, #fish-typing-toggle-label, #gold-rod-fishing-label, #btn-toggle-fishing-label, #btn-feed-treat-label, #dafeiyu-fishing-note',
+    )
+    .forEach((el) => {
+      if (el.children.length > 0) return;
+      const text = el.textContent ?? '';
+      const next = text.replace(LEADING_EMOJI_RE, '');
+      if (next !== text) el.textContent = next;
+    });
+}
+
 function switchTab(nextTab: MenuTabId): void {
   activeTab = nextTab;
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
@@ -1061,6 +1078,8 @@ function syncInteractCollapseUI(): void {
     if (card) card.classList.toggle('is-collapsed', collapsed);
     if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
   });
+
+  stripUiEmoji();
 }
 
 function normalizeTreatFlavor(raw: string | undefined): FishingTreatFlavor {
@@ -1471,6 +1490,8 @@ function syncUI(): void {
   if (!updateBusy) {
     renderFooterUpdateState();
   }
+
+  stripUiEmoji();
 }
 
 async function applySettingsPatch(patch: Partial<AppSettings>): Promise<void> {
