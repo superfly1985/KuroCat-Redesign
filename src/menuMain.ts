@@ -1398,6 +1398,7 @@ function syncUI(): void {
   const breedSwitched = lastSyncedTagBreed !== curBreedId;
   lastSyncedTagBreed = curBreedId;
 
+  document.getElementById('style-card')?.classList.toggle('hidden', isDafeiyu);
   document.getElementById('render-mode-row')?.classList.toggle('hidden', isDafeiyu);
   document.getElementById('treat-card')?.classList.toggle('hidden', isDafeiyu);
   const collarRowEl = document.getElementById('collar-row');
