@@ -732,7 +732,9 @@ fn curl_command() -> Option<std::process::Command> {
 /// stalled system resolver cannot block update checks or downloads.
 #[cfg(windows)]
 fn curl_fetch_json(url: &str, accept: &str) -> Result<String, String> {
-    const DOH_ENDPOINTS: [&str; 2] = [
+    const DOH_ENDPOINTS: [&str; 3] = [
+        // IP literal avoids bootstrapping the DoH lookup through a broken system resolver.
+        "https://223.5.5.5/dns-query",
         "https://dns.alidns.com/dns-query",
         "https://doh.pub/dns-query",
     ];
@@ -982,7 +984,8 @@ fn sha256_file(path: &Path) -> Result<String, String> {
 
 #[cfg(windows)]
 fn curl_download_to(url: &str, dest: &Path) -> Result<(), String> {
-    const DOH_ENDPOINTS: [&str; 2] = [
+    const DOH_ENDPOINTS: [&str; 3] = [
+        "https://223.5.5.5/dns-query",
         "https://dns.alidns.com/dns-query",
         "https://doh.pub/dns-query",
     ];
