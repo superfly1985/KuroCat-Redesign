@@ -1,13 +1,13 @@
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Emitter};
 
-const OFFICIAL_API_LATEST: &str = "https://kurocat.org/releases/latest.json";
-const QIANYI_API_LATEST: &str = "https://qianyi.one/kurocat/releases/latest.json";
-const REPO_API_LATEST: &str = "https://api.github.com/repos/qianyiai/KuroCat/releases/latest";
-const REPO_RELEASES_PAGE: &str = "https://github.com/qianyiai/KuroCat/releases/latest";
+const REPO_API_LATEST: &str =
+    "https://api.github.com/repos/superfly1985/KuroCat-Redesign/releases/latest";
+const REPO_RELEASES_PAGE: &str =
+    "https://github.com/superfly1985/KuroCat-Redesign/releases/latest";
 const FIRST_RUN_MARKER_FILE: &str = ".first-run-pending";
 
 const BG_UPDATE_INITIAL_DELAY_SECS: u64 = 8;
@@ -708,31 +708,109 @@ fn fetch_json_from_url(url: &str, accept: Option<&str>, timeout_ms: i32) -> Resu
 }
 
 #[cfg(windows)]
-fn fetch_latest_release_json() -> Result<String, String> {
-    // Primary: official kurocat.org CDN mirror (zero GitHub API rate limit, fresh no-cache check)
-    let is_first = has_pending_first_run();
-    let hdrs = if is_first {
-        Some("Accept: application/json\r\nCache-Control: no-cache\r\nX-KuroCat-First-Run: 1\r\n")
+fn find_system_curl() -> Option<PathBuf> {
+    let root = std::env::var_os("SystemRoot")?;
+    let path = PathBuf::from(root).join("System32").join("curl.exe");
+    if path.is_file() {
+        Some(path)
     } else {
-        Some("Accept: application/json\r\nCache-Control: no-cache\r\n")
-    };
-    for url in [OFFICIAL_API_LATEST, QIANYI_API_LATEST] {
-        let req_url = build_mirror_latest_url(url, is_first);
-        if let Ok(text) = fetch_json_from_url(&req_url, hdrs, 8_000) {
-            if serde_json::from_str::<GhRelease>(&text).is_ok() {
-                if is_first {
-                    consume_first_run_flag();
-                }
+        None
+    }
+}
+
+#[cfg(windows)]
+fn curl_command() -> Option<std::process::Command> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    let mut cmd = std::process::Command::new(find_system_curl()?);
+    cmd.creation_flags(CREATE_NO_WINDOW);
+    Some(cmd)
+}
+
+/// Domestic DNS fallback: resolve every host through AliDNS / DNSPod DoH so a polluted or
+/// stalled system resolver cannot block update checks or downloads.
+#[cfg(windows)]
+fn curl_fetch_json(url: &str, accept: &str) -> Result<String, String> {
+    const DOH_ENDPOINTS: [&str; 2] = [
+        "https://dns.alidns.com/dns-query",
+        "https://doh.pub/dns-query",
+    ];
+    let ua = format!("User-Agent: {}", user_agent_value());
+    let accept = format!("Accept: {}", accept);
+    let mut last_err = String::new();
+
+    for doh in DOH_ENDPOINTS {
+        let Some(mut cmd) = curl_command() else {
+            return Err("系统 curl 不可用".to_string());
+        };
+        let output = cmd
+            .args([
+                "-fsSL",
+                "--connect-timeout",
+                "5",
+                "--max-time",
+                "12",
+                "--doh-url",
+                doh,
+            ])
+            .arg("-H")
+            .arg(&ua)
+            .arg("-H")
+            .arg(&accept)
+            .args(["-H", "Cache-Control: no-cache", url])
+            .output()
+            .map_err(|e| format!("调用系统 curl 失败: {}", e))?;
+
+        if output.status.success() {
+            let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            if !text.is_empty() {
                 return Ok(text);
             }
+        } else {
+            last_err = String::from_utf8_lossy(&output.stderr).trim().to_string();
         }
     }
-    // Fallback: official GitHub Releases API
-    fetch_json_from_url(
-        REPO_API_LATEST,
-        Some("Accept: application/vnd.github+json\r\n"),
+
+    Err(if last_err.is_empty() {
+        "DNS 优化请求失败".to_string()
+    } else {
+        last_err
+    })
+}
+
+#[cfg(windows)]
+fn fetch_latest_release_json() -> Result<String, String> {
+    let is_first = has_pending_first_run();
+    let req_url = build_mirror_latest_url(REPO_API_LATEST, is_first);
+
+    // Try DoH first: on domestic networks this avoids a 10-15s resolver stall before WinHTTP.
+    let dns_err = match curl_fetch_json(&req_url, "application/vnd.github+json") {
+        Ok(text) if serde_json::from_str::<GhRelease>(&text).is_ok() => {
+            if is_first {
+                consume_first_run_flag();
+            }
+            return Ok(text);
+        }
+        Ok(_) => "DNS 优化返回内容无效".to_string(),
+        Err(err) => err,
+    };
+
+    // Fallback to the native WinHTTP path (honors system/PAC proxies).
+    let text = fetch_json_from_url(
+        &req_url,
+        Some("Accept: application/vnd.github+json\r\nCache-Control: no-cache\r\n"),
         20_000,
     )
+    .map_err(|err| format!("{}；系统 DNS 回退失败: {}", dns_err, err))?;
+    if serde_json::from_str::<GhRelease>(&text).is_ok() {
+        if is_first {
+            consume_first_run_flag();
+        }
+        Ok(text)
+    } else {
+        Err("解析更新接口响应失败".to_string())
+    }
 }
 
 #[cfg(not(windows))]
@@ -791,21 +869,23 @@ fn fetch_json_from_url(
 
 #[cfg(not(windows))]
 fn fetch_latest_release_json() -> Result<String, String> {
-    // Primary: official kurocat.org CDN mirror (zero GitHub API rate limit, fresh no-cache check)
     let is_first = has_pending_first_run();
-    for url in [OFFICIAL_API_LATEST, QIANYI_API_LATEST] {
-        let req_url = build_mirror_latest_url(url, is_first);
-        if let Ok(text) = fetch_json_from_url(&req_url, "Accept: application/json", "5", "9", is_first) {
-            if serde_json::from_str::<GhRelease>(&text).is_ok() {
-                if is_first {
-                    consume_first_run_flag();
-                }
-                return Ok(text);
-            }
+    let req_url = build_mirror_latest_url(REPO_API_LATEST, is_first);
+    let text = fetch_json_from_url(
+        &req_url,
+        "Accept: application/vnd.github+json",
+        "10",
+        "20",
+        is_first,
+    )?;
+    if serde_json::from_str::<GhRelease>(&text).is_ok() {
+        if is_first {
+            consume_first_run_flag();
         }
+        Ok(text)
+    } else {
+        Err("解析更新接口响应失败".to_string())
     }
-    // Fallback: official GitHub Releases API
-    fetch_json_from_url(REPO_API_LATEST, "Accept: application/vnd.github+json", "10", "20", false)
 }
 
 pub fn check_latest_update() -> Result<UpdateInfo, String> {
@@ -882,32 +962,120 @@ pub fn open_url_in_browser(url: &str) {
 }
 
 #[cfg(windows)]
+fn sha256_file(path: &Path) -> Result<String, String> {
+    use std::io::Read;
+
+    let mut file = std::fs::File::open(path).map_err(|e| format!("读取下载文件失败: {}", e))?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        let read = file
+            .read(&mut buf)
+            .map_err(|e| format!("读取下载文件失败: {}", e))?;
+        if read == 0 {
+            break;
+        }
+        hasher.update(&buf[..read]);
+    }
+    Ok(hasher.finish_hex())
+}
+
+#[cfg(windows)]
+fn curl_download_to(url: &str, dest: &Path) -> Result<(), String> {
+    const DOH_ENDPOINTS: [&str; 2] = [
+        "https://dns.alidns.com/dns-query",
+        "https://doh.pub/dns-query",
+    ];
+    let ua = format!("User-Agent: {}", user_agent_value());
+    let mut last_err = String::new();
+
+    for doh in DOH_ENDPOINTS {
+        let Some(mut cmd) = curl_command() else {
+            return Err("系统 curl 不可用".to_string());
+        };
+        let _ = std::fs::remove_file(dest);
+        let output = cmd
+            .args([
+                "-fsSL",
+                "--retry",
+                "2",
+                "--retry-delay",
+                "1",
+                "--connect-timeout",
+                "8",
+                "--max-time",
+                "300",
+                "--speed-time",
+                "30",
+                "--speed-limit",
+                "1024",
+                "--doh-url",
+                doh,
+                "-H",
+            ])
+            .arg(&ua)
+            .arg("-o")
+            .arg(dest)
+            .arg(url)
+            .output()
+            .map_err(|e| format!("调用系统 curl 下载失败: {}", e))?;
+
+        if output.status.success() {
+            let size = std::fs::metadata(dest).map(|m| m.len()).unwrap_or(0);
+            if size >= 500_000 {
+                return Ok(());
+            }
+            last_err = format!("下载文件不完整 ({} 字节)", size);
+        } else {
+            let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+            last_err = if stderr.is_empty() {
+                format!("curl 下载失败 (状态码 {:?})", output.status.code())
+            } else {
+                stderr
+            };
+        }
+    }
+
+    let _ = std::fs::remove_file(dest);
+    Err(if last_err.is_empty() {
+        "DNS 优化下载失败".to_string()
+    } else {
+        last_err
+    })
+}
+
+#[cfg(windows)]
 fn download_and_verify_windows(url: &str, dest: &PathBuf, expected_sha256: Option<&str>) -> Result<(), String> {
     use std::io::Write;
 
     let part_path = dest.with_extension("part");
     let _ = std::fs::remove_file(&part_path);
-    let mut file = std::fs::File::create(&part_path)
-        .map_err(|e| format!("无法创建下载临时文件: {}", e))?;
 
-    let ua = format!("KuroCat/{}", CURRENT_VERSION);
-    let mut hasher = Sha256::new();
-    let mut total_bytes: u64 = 0;
+    // DoH-first: avoids a stalled or polluted system resolver on domestic networks.
+    let curl_err = match curl_download_to(url, &part_path) {
+        Ok(()) => String::new(),
+        Err(err) => err,
+    };
 
-    let download_res = winhttp_client::get_stream(url, &ua, None, 180_000, |chunk| {
-        file.write_all(chunk)
-            .map_err(|e| format!("写入安装包失败: {}", e))?;
-        hasher.update(chunk);
-        total_bytes += chunk.len() as u64;
-        Ok(())
-    });
+    if !part_path.is_file() {
+        let mut file = std::fs::File::create(&part_path)
+            .map_err(|e| format!("无法创建下载临时文件: {}", e))?;
+        let ua = format!("KuroCat/{}", CURRENT_VERSION);
+        let download_res = winhttp_client::get_stream(url, &ua, None, 180_000, |chunk| {
+            file.write_all(chunk)
+                .map_err(|e| format!("写入安装包失败: {}", e))
+        });
 
-    drop(file);
-    if let Err(err) = download_res {
-        let _ = std::fs::remove_file(&part_path);
-        return Err(err);
+        drop(file);
+        if let Err(err) = download_res {
+            let _ = std::fs::remove_file(&part_path);
+            return Err(format!("{}；系统 HTTP 回退失败: {}", curl_err, err));
+        }
     }
 
+    let total_bytes = std::fs::metadata(&part_path)
+        .map(|m| m.len())
+        .unwrap_or(0);
     if total_bytes < 500_000 {
         let _ = std::fs::remove_file(&part_path);
         return Err("下载文件不完整".to_string());
@@ -916,7 +1084,7 @@ fn download_and_verify_windows(url: &str, dest: &PathBuf, expected_sha256: Optio
     if let Some(expected) = expected_sha256 {
         let expected_clean = expected.trim().to_ascii_lowercase();
         if !expected_clean.is_empty() {
-            let actual = hasher.finish_hex();
+            let actual = sha256_file(&part_path)?;
             if actual != expected_clean {
                 let _ = std::fs::remove_file(&part_path);
                 return Err(format!("SHA-256 校验失败: {}", actual));
@@ -1548,20 +1716,27 @@ mod tests {
         assert!(ua.starts_with(&format!("KuroCat/{} (", CURRENT_VERSION)));
         assert!(ua.ends_with(')'));
         assert_eq!(
-            build_mirror_latest_url(OFFICIAL_API_LATEST, false),
-            OFFICIAL_API_LATEST
+            build_mirror_latest_url(REPO_API_LATEST, false),
+            REPO_API_LATEST
         );
         assert_eq!(
-            build_mirror_latest_url(OFFICIAL_API_LATEST, true),
-            format!("{}?first=1", OFFICIAL_API_LATEST)
+            build_mirror_latest_url(REPO_API_LATEST, true),
+            format!("{}?first=1", REPO_API_LATEST)
         );
     }
 
     #[test]
     #[ignore = "requires live internet access to GitHub API"]
     fn live_check_latest_update_uses_native_http() {
-        let info = check_latest_update().expect("native WinHTTP release check should succeed");
+        let info = check_latest_update().expect("DoH/native release check should succeed");
         assert!(!info.latest_version.is_empty());
-        assert!(info.download_url.is_some());
+        assert!(info
+            .release_url
+            .contains("superfly1985/KuroCat-Redesign"));
+        assert!(info
+            .download_url
+            .as_deref()
+            .unwrap_or_default()
+            .contains("superfly1985/KuroCat-Redesign"));
     }
 }
