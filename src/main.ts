@@ -1,4 +1,5 @@
 import './pet.css';
+import './redesign.css';
 import type { PadPoint } from './trackpad';
 import { syncDeskOptions } from './deskOptions';
 import { invoke } from '@tauri-apps/api/core';
@@ -1829,20 +1830,18 @@ function activateRenderEngine(): void {
 
 function formatBreedPillLabel(cat: CatSkinConfig): string {
   const displayName = localizeBreedName(cat.id, cat.name, cat.builtin);
-  if (cat.emoji) {
-    return displayName.startsWith(cat.emoji) ? displayName : `${cat.emoji} ${displayName}`;
-  }
-  return `🐱 ${displayName}`;
+  return cat.emoji && displayName.startsWith(cat.emoji)
+    ? displayName.slice(cat.emoji.length).trimStart()
+    : displayName;
 }
 
 function formatHeaderCatName(cat: CatSkinConfig): string {
-  const emoji = cat.emoji || '🐱';
   const displayName = localizeBreedName(cat.id, cat.name, cat.builtin);
   const bareName =
     cat.emoji && displayName.startsWith(cat.emoji)
       ? displayName.slice(cat.emoji.length).trimStart()
       : displayName;
-  return `${emoji} KuroCat ${bareName}`;
+  return `KuroCat · ${bareName}`;
 }
 
 function renderBreedPills(): void {
@@ -1990,6 +1989,18 @@ function setHoverFadeState(nextActive: boolean, immediateRestore = false): void 
 }
 
 let adminStatus: { supported: boolean; elevated: boolean } = { supported: false, elevated: false };
+
+const INLINE_EMOJI_RE = /[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]+/gu;
+
+function stripInlineMenuEmoji(): void {
+  if (!menuEl) return;
+  menuEl.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+    if (el.children.length > 0) return;
+    const text = el.textContent ?? '';
+    const next = text.replace(INLINE_EMOJI_RE, '').replace(/[ \t]{2,}/g, ' ').trim();
+    if (next !== text) el.textContent = next;
+  });
+}
 
 function syncMenuUI(): void {
   setActiveLocale(settings.language, resolvedBackendLocale);
@@ -2209,7 +2220,6 @@ function syncMenuUI(): void {
     const headerEl = document.getElementById('menu-header');
     if (headerEl && activeCat) {
       headerEl.textContent = formatHeaderCatName(activeCat);
-      headerEl.style.color = activeCat.accentColor || '#c8f538';
     }
 
     const updateLabelEl = document.getElementById('update-btn-label');
@@ -2292,6 +2302,7 @@ function syncMenuUI(): void {
   activateRenderEngine();
   if (tailPickerOpen) syncTailPickerSelection();
   scheduleAgentBubbleLayout();
+  stripInlineMenuEmoji();
 }
 
 function syncWindowInteractiveState(): void {
@@ -2584,7 +2595,7 @@ function setUpdateHint(text: string, mode: 'default' | 'ready' | 'error' = 'defa
 }
 
 function formatAvailableUpdateText(ver: string): string {
-  return window.innerWidth < 250 ? `⬆ v${ver}` : `✨ ${t('toast.available', { ver })}`;
+  return window.innerWidth < 250 ? `v${ver}` : t('toast.available', { ver });
 }
 
 function formatLockedToastText(_startup = false): string {

@@ -494,7 +494,7 @@ function formatHeaderCatName(cat: CatSkinConfig): string {
   return `KuroCat · ${bareName}`;
 }
 
-const LEADING_EMOJI_RE = /^(?:[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]+\s*)+/u;
+const UI_EMOJI_RE = /[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]+/gu;
 
 function stripUiEmoji(): void {
   const root = document.getElementById('context-menu');
@@ -506,7 +506,7 @@ function stripUiEmoji(): void {
     .forEach((el) => {
       if (el.children.length > 0) return;
       const text = el.textContent ?? '';
-      const next = text.replace(LEADING_EMOJI_RE, '');
+      const next = text.replace(UI_EMOJI_RE, '').replace(/[ \t]{2,}/g, ' ').trim();
       if (next !== text) el.textContent = next;
     });
 }
@@ -536,7 +536,7 @@ function renderFooterUpdateState(customLabel?: string, ready = false): void {
   if (customLabel) {
     hint.textContent = customLabel;
   } else if (cachedUpdateInfo?.hasUpdate) {
-    hint.textContent = `⬆ ${t('menu.update_ready', { ver: cachedUpdateInfo.latestVersion })}`;
+    hint.textContent = t('menu.update_ready', { ver: cachedUpdateInfo.latestVersion });
   } else {
     hint.textContent = t('menu.check_update', { ver: currentAppVersion });
   }
@@ -989,6 +989,8 @@ function syncFishingUI(): void {
       ? t('menu.treat_feed_action')
       : t('menu.treat_feed_empty');
   }
+
+  stripUiEmoji();
 }
 
 function syncInteractCollapseUI(): void {

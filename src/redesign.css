@@ -95,6 +95,12 @@ body.menu-window-body #context-menu .menu-close-btn:hover {
   color: var(--text);
 }
 
+body.menu-window-body #context-menu .header-icon-btn.is-locked,
+body.menu-window-body #context-menu .header-icon-btn.is-elevated {
+  background: rgba(232, 163, 61, 0.12);
+  color: var(--accent);
+}
+
 /* ── Text tabs with underline ─────────────────────────────────── */
 
 body.menu-window-body #context-menu .menu-tabs {
@@ -156,6 +162,12 @@ body.menu-window-body #context-menu .menu-tab-btn.active::after {
 
 body.menu-window-body #context-menu .tab-live-dot {
   margin-left: 4px;
+  background: var(--accent);
+  box-shadow: none;
+}
+
+body.menu-window-body #context-menu .menu-tab-btn.active .tab-live-dot {
+  background: var(--accent);
 }
 
 /* ── Scroll body ──────────────────────────────────────────────── */
@@ -470,6 +482,21 @@ body.menu-window-body #context-menu .pet-status-banner {
   font-size: 12px;
 }
 
+body.menu-window-body #context-menu .pet-status-action-btn {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #17130a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+body.menu-window-body #context-menu .pet-status-action-btn:hover {
+  background: var(--accent-hover);
+  filter: none;
+}
+
 /* ── Footer ───────────────────────────────────────────────────── */
 
 body.menu-window-body #context-menu .tab-footer {
@@ -510,6 +537,18 @@ body.menu-window-body #context-menu .footer-update-btn:hover {
   background: rgba(255, 255, 255, 0.05);
   border-color: transparent;
   color: var(--text-2);
+}
+
+body.menu-window-body #context-menu .footer-update-btn.update-ready {
+  border-color: rgba(232, 163, 61, 0.28);
+  background: rgba(232, 163, 61, 0.08);
+  color: var(--accent);
+}
+
+body.menu-window-body #context-menu .footer-update-btn.update-ready:hover {
+  background: rgba(232, 163, 61, 0.14);
+  border-color: rgba(232, 163, 61, 0.4);
+  color: var(--accent-hover);
 }
 
 body.menu-window-body #context-menu .footer-game-btn {
@@ -560,6 +599,24 @@ body.menu-window-body #context-menu .fishing-casts-badge {
   color: var(--text-2);
   font-size: 10.5px;
   font-weight: 500;
+}
+
+body.menu-window-body #context-menu .fishing-card {
+  border: 0;
+  background: transparent;
+}
+
+body.menu-window-body #context-menu .crown-emoji {
+  display: none;
+}
+
+body.menu-window-body #context-menu .dafeiyu-fishing-note {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 11px;
 }
 
 body.menu-window-body #context-menu .fishing-casts-badge.is-empty {
@@ -791,7 +848,8 @@ body.menu-window-body #context-menu #emotions-summary-pill {
 
 /* ── Shared pills, chips and rows (interact + system) ────────── */
 
-body.menu-window-body #context-menu .section-summary-pill {
+body.menu-window-body #context-menu .section-summary-pill,
+body.menu-window-body #context-menu #breed-active-preview {
   padding: 1px 7px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -808,6 +866,10 @@ body.menu-window-body #context-menu .card-chip {
   color: var(--text-3);
   font-size: 9.5px;
   font-weight: 500;
+}
+
+body.menu-window-body #context-menu .sub-setting-indent {
+  border-left-color: rgba(232, 163, 61, 0.3);
 }
 
 body.menu-window-body #context-menu .toggle-row {
@@ -1042,4 +1104,327 @@ body.menu-window-body #context-menu .volume-mute-btn:hover {
 body.menu-window-body #context-menu .seg-control.seg-4 .seg-btn {
   padding: 0 4px;
   font-size: 10.5px;
+}
+
+/* ── Legacy inline menu (fallback when the side window is unavailable) ── */
+
+body:not(.menu-window-body) #context-menu {
+  --lbg: #141416;
+  --lsurface: #1b1b1e;
+  --lsurface-2: #232327;
+  --lborder: rgba(255, 255, 255, 0.08);
+  --lborder-subtle: rgba(255, 255, 255, 0.06);
+  --ltext: #f2f2f4;
+  --ltext-2: #a0a0a8;
+  --ltext-3: #6f6f78;
+  --laccent: #e8a33d;
+  --laccent-hover: #f0b45a;
+  --ldanger: #e5484d;
+  width: 238px;
+  min-width: 0;
+  max-width: calc(100vw - 16px);
+  max-height: min(560px, calc(100vh - 16px));
+  padding: 8px;
+  border: 1px solid var(--lborder);
+  border-radius: 12px;
+  background: rgba(20, 20, 22, 0.96);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  color: var(--ltext);
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+body:not(.menu-window-body) #context-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+body:not(.menu-window-body) #context-menu::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+body:not(.menu-window-body) #context-menu .menu-header {
+  padding: 4px 7px 9px;
+  margin: 0 0 4px;
+  border-bottom: 1px solid var(--lborder-subtle);
+  color: var(--ltext);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+body:not(.menu-window-body) #context-menu .menu-item {
+  min-height: 32px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: #d6d6da;
+  font-size: 12px;
+}
+
+body:not(.menu-window-body) #context-menu .menu-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body:not(.menu-window-body) #context-menu .menu-item.danger {
+  color: var(--ldanger);
+}
+
+body:not(.menu-window-body) #context-menu .menu-item.danger:hover {
+  background: rgba(229, 72, 77, 0.1);
+}
+
+body:not(.menu-window-body) #context-menu .menu-check {
+  width: 14px;
+  color: var(--laccent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+body:not(.menu-window-body) #context-menu .menu-hint {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--lsurface-2);
+  color: var(--ltext-3);
+  font-size: 10px;
+}
+
+body:not(.menu-window-body) #context-menu .menu-hint.copied {
+  background: rgba(232, 163, 61, 0.14);
+  color: var(--laccent);
+  font-weight: 600;
+}
+
+body:not(.menu-window-body) #context-menu .menu-hint.update-ready {
+  background: rgba(232, 163, 61, 0.14);
+  color: var(--laccent);
+  font-weight: 600;
+}
+
+body:not(.menu-window-body) #context-menu .menu-hint.update-error {
+  background: rgba(229, 72, 77, 0.16);
+  color: #ffb4b6;
+}
+
+body:not(.menu-window-body) #context-menu .menu-sep {
+  height: 1px;
+  margin: 5px 7px;
+  background: var(--lborder-subtle);
+}
+
+body:not(.menu-window-body) #context-menu .menu-scale-row {
+  padding: 6px 7px 8px;
+  gap: 6px;
+}
+
+body:not(.menu-window-body) #context-menu .menu-scale-label {
+  color: var(--ltext-2);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+body:not(.menu-window-body) #context-menu .scale-header {
+  gap: 8px;
+}
+
+body:not(.menu-window-body) #context-menu .scale-value-btn {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ltext);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+body:not(.menu-window-body) #context-menu .scale-value-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body:not(.menu-window-body) #context-menu .scale-ticks {
+  color: var(--ltext-3);
+  font-size: 9.5px;
+}
+
+body:not(.menu-window-body) #context-menu .kb-pill,
+body:not(.menu-window-body) #context-menu .breed-pill {
+  min-height: 26px;
+  padding: 4px 4px;
+  border: 1px solid var(--lborder);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ltext-2);
+  font-size: 10.5px;
+}
+
+body:not(.menu-window-body) #context-menu .kb-pill:hover,
+body:not(.menu-window-body) #context-menu .breed-pill:hover {
+  border-color: rgba(232, 163, 61, 0.35);
+  background: rgba(232, 163, 61, 0.1);
+  color: var(--ltext);
+}
+
+body:not(.menu-window-body) #context-menu .kb-pill.active,
+body:not(.menu-window-body) #context-menu .breed-pill.active {
+  border-color: var(--laccent);
+  background: var(--laccent);
+  color: #17130a;
+  font-weight: 600;
+}
+
+body:not(.menu-window-body) #context-menu .kb-pills.kb-pills-4 .kb-pill {
+  padding-right: 1px;
+  padding-left: 1px;
+  font-size: 9.5px;
+}
+
+body:not(.menu-window-body) #context-menu .breed-pills {
+  gap: 5px;
+  max-height: 160px;
+}
+
+body:not(.menu-window-body) #context-menu .nametag-input {
+  height: 28px;
+  border: 1px solid var(--lborder);
+  border-radius: 6px;
+  background: var(--lsurface);
+  color: var(--ltext);
+  font-size: 11.5px;
+}
+
+body:not(.menu-window-body) #context-menu .nametag-input:focus {
+  border-color: var(--laccent);
+  box-shadow: 0 0 0 2px rgba(232, 163, 61, 0.14);
+}
+
+body:not(.menu-window-body) #context-menu .nametag-clear-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ltext-2);
+}
+
+body:not(.menu-window-body) #context-menu .tag-mat-swatch.active {
+  box-shadow: 0 0 0 2px var(--laccent);
+}
+
+body:not(.menu-window-body) #context-menu .handover-switch {
+  color: var(--ltext-2);
+  font-size: 10.5px;
+}
+
+body:not(.menu-window-body) #context-menu .toggle-track {
+  width: 30px;
+  height: 17px;
+  border: 1px solid var(--lborder);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+body:not(.menu-window-body) #context-menu .toggle-thumb {
+  background: #e8e8ea;
+}
+
+body:not(.menu-window-body) #context-menu .nametag-switch input:checked + .toggle-track,
+body:not(.menu-window-body) #context-menu .handover-switch[aria-checked="true"] .toggle-track {
+  border-color: var(--laccent);
+  background: var(--laccent);
+}
+
+body:not(.menu-window-body) #context-menu .nametag-switch input:checked + .toggle-track .toggle-thumb,
+body:not(.menu-window-body) #context-menu .handover-switch[aria-checked="true"] .toggle-thumb {
+  background: #ffffff;
+}
+
+body:not(.menu-window-body) #context-menu .tail-mode-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--lborder);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ltext-3);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+body:not(.menu-window-body) #context-menu .tail-pick-trigger {
+  height: 30px;
+  border: 1px solid var(--lborder);
+  border-radius: 6px;
+  background: var(--lsurface);
+  color: var(--ltext-2);
+  font-size: 10.5px;
+}
+
+body:not(.menu-window-body) #context-menu .tail-pick-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #202024;
+}
+
+body:not(.menu-window-body) #context-menu .scale-slider {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--laccent) 0%,
+    var(--laccent) var(--pct, 50%),
+    rgba(255, 255, 255, 0.12) var(--pct, 50%),
+    rgba(255, 255, 255, 0.12) 100%
+  );
+}
+
+body:not(.menu-window-body) #context-menu .scale-slider::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--lbg);
+  background: var(--ltext);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+body:not(.menu-window-body) #context-menu .scale-slider.is-muted {
+  opacity: 0.48;
+  filter: grayscale(0.75);
+}
+
+body:not(.menu-window-body) #context-menu .volume-mute-btn {
+  color: var(--ltext-2);
+}
+
+body:not(.menu-window-body) #context-menu .volume-mute-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ltext);
+}
+
+body:not(.menu-window-body) #context-menu .menu-item [data-i18n],
+body:not(.menu-window-body) #context-menu .menu-scale-row [data-i18n] {
+  min-width: 0;
+}
+
+body:not(.menu-window-body) #context-menu button:focus-visible,
+body:not(.menu-window-body) #context-menu input:focus-visible {
+  outline: 2px solid var(--laccent);
+  outline-offset: 2px;
+}
+
+/* ── Pet-window overlays still on the old lime accent ─────────── */
+
+body:not(.menu-window-body) .update-toast {
+  border-color: rgba(232, 163, 61, 0.4);
+}
+
+body:not(.menu-window-body) .update-toast-btn {
+  border-color: #e8a33d;
+  background: #e8a33d;
+  color: #17130a;
+}
+
+body:not(.menu-window-body) .update-toast-btn:hover {
+  background: #f0b45a;
+}
+
+body:not(.menu-window-body) .tail-picker-bar {
+  border-color: rgba(232, 163, 61, 0.38);
+}
+
+body:not(.menu-window-body) .treat-hud-pill[data-phase='licking'] {
+  border-color: rgba(232, 163, 61, 0.38);
+}
+
+body:not(.menu-window-body) .agent-bubble[data-tone='working'] {
+  border-color: rgba(232, 163, 61, 0.42);
 }
